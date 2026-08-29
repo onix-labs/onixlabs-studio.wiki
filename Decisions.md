@@ -1,0 +1,17 @@
+# Decisions
+
+Records of decisions that shaped Studio, kept so the next person does not re-litigate them without
+knowing why they were made. Each page states the decision, the alternatives that were rejected, and
+the reasoning. Newer decisions first.
+
+| Date       | Decision                                                                                                                        | Page                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 2026-08-29 | Governance and versioning: PR-only branches, admin-only merge, CalVer, a release branch, the wiki as documentation home, no CLA | [Governance and versioning](Decision-Governance-and-Versioning) |
+| 2026-07-21 | Persistent, always-live agent sessions: two provider shapes behind one `AgentSession` seam                                      | [Live agent sessions](Decision-Live-Sessions)                   |
+
+Smaller rulings live where they apply: the control-atom rule and its sanctioned exception are on
+[Conventions](Conventions#control-atoms), the write-confinement hard boundary on
+[Agent access and permissions](Agent-Access-and-Permissions), and the modal-windows and multi-window
+rulings on [Runtime seams](Runtime-Seams).
+
+To add a decision: write `Decision-<Short-Name>`, link it here, and note the date.

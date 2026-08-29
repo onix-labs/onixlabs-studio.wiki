@@ -1,0 +1,28 @@
+**[Home](Home)**
+
+**Using Studio**
+
+- [Getting started](Getting-Started)
+- [Releases](Releases)
+
+**Contributing**
+
+- [Contributing](Contributing)
+- [Conventions](Conventions)
+- [Build, test and tooling](Build-Test-and-Tooling)
+- [Testing — agent playbook](Testing-Agent-Playbook)
+
+**How it works**
+
+- [Architecture](Architecture)
+- [Runtime seams](Runtime-Seams)
+- [Agent access and permissions](Agent-Access-and-Permissions)
+- [Agent MCP capabilities](Agent-MCP-Capabilities)
+- [Source control](Source-Control)
+- [Plugins](Plugins)
+
+**Decisions**
+
+- [Index](Decisions)
+- [Governance and versioning](Decision-Governance-and-Versioning)
+- [Live agent sessions](Decision-Live-Sessions)
