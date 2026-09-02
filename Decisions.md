@@ -6,6 +6,7 @@ the reasoning. Newer decisions first.
 
 | Date       | Decision                                                                                                                        | Page                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 2026-09-02 | Modern UI chrome: squircle corners stay (cleared by measurement); interactive controls carry no hover drop shadows                | [Modern UI chrome](Decision-Modern-UI-Chrome)                   |
 | 2026-08-29 | Governance and versioning: PR-only branches, admin-only merge, CalVer, a release branch, the wiki as documentation home, no CLA | [Governance and versioning](Decision-Governance-and-Versioning) |
 | 2026-07-21 | Persistent, always-live agent sessions: two provider shapes behind one `AgentSession` seam                                      | [Live agent sessions](Decision-Live-Sessions)                   |
 
