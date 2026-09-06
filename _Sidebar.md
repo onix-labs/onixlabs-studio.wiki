@@ -27,3 +27,4 @@
 - [Index](Decisions)
 - [Governance and versioning](Decision-Governance-and-Versioning)
 - [Live agent sessions](Decision-Live-Sessions)
+- [Code generation views](Decision-Code-Generation-Views)
