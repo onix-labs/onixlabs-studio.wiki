@@ -18,6 +18,8 @@ A manifest is a JSON document validated by `parsePluginManifest` in
 | `provision`                   | How the payload is obtained: `archive` (one download per platform) or `npm` (a lockfile).         |
 | `contributes.languageServers` | Language servers: id, display name, languages, priority, how to start it.                         |
 | `contributes.debugAdapters`   | Debug adapters: the same, plus a transport (`stdio` or `tcp-server`).                             |
+| `contributes.decoders`        | Decoders: a format's disassembler or reader, keyed by the formats it decodes.                     |
+| `contributes.containerEngines`| Container engines: where the socket is, which CLI drives it — see [Container engines](Container-Engines). |
 | `requires`                    | Runtimes that must be present first — one of `java`, `dotnet`, `go`, `node`, `python`.            |
 
 ### Provisioning kinds

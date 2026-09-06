@@ -20,6 +20,7 @@
 - [Agent MCP capabilities](Agent-MCP-Capabilities)
 - [Source control](Source-Control)
 - [Plugins](Plugins)
+- [Container engines](Container-Engines)
 
 **Decisions**
 
