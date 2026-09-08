@@ -26,7 +26,11 @@ A manifest is a JSON document validated by `parsePluginManifest` in
 
 - **`archive`** — a per-platform map (`darwin-arm64`, `linux-x64`, …) of HTTPS URL, SHA-256 and
   archive kind, plus the executable's path inside it. A platform with no entry is unsupported and the
-  Plugin Manager says so rather than offering an install that cannot work.
+  Plugin Manager says so rather than offering an install that cannot work. The archive kinds are
+  `tar.gz`, `zip` and `gz` — the last for a publisher that ships a single compressed binary rather than
+  a one-entry tarball, where the entry-point path says where the decompressed file *lands* rather than
+  where to find it. A download may also name `members`, to take only part of an archive that carries
+  more than the thing being contributed.
 - **`npm`** — the HTTPS URL and SHA-256 of an npm **lockfile**. A lockfile is a list of (path, tarball
   URL, integrity) triples, so pinning its hash pins every package it names; Studio reifies the tree
   from those triples without running npm. One lockfile serves every platform; what varies by platform
@@ -38,10 +42,22 @@ install.
 
 ### Starting a contribution
 
-A contribution's `command` is `executable` (run the provisioned entry point directly) or `node` (run it
-as JavaScript under the runtime Studio ships, so a JavaScript-bundled server needs no Node on the
-machine), with optional `args` and `env`. A payload holding several programs gives each contribution
-its own `entryPoint`.
+A contribution's `command` names how the entry point is run, with optional `args` and `env`. A payload
+holding several programs gives each contribution its own `entryPoint`.
+
+| Kind         | Runs the entry point                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `executable` | Directly.                                                                                                  |
+| `node`       | As JavaScript under the runtime Studio ships, so a JavaScript-bundled server needs no Node on the machine.  |
+| `python`     | As a script under a Python interpreter found on the machine.                                               |
+
+`python` is deliberately not symmetric with `node`. Studio *is* a Node runtime and can promise one; it
+ships no Python, so a `python` plugin depends on the user having one and should declare it in
+`requires`. A payload that must bring its own runtime is not expressible at all.
+
+A user can run **their own copy** of any language server instead of the installed one, by setting its
+path in Settings. That is keyed by server id, so it works for a contributed server as well as a
+first-party one, and what the path points at follows the command's kind.
 
 ## The three version numbers
 
@@ -66,6 +82,17 @@ document goes through the same validator as a sideloaded manifest.
 To propose a plugin for the catalogue, open an issue with the manifest and the reason. To use a plugin
 that is not on the list, sideload its `plugin.json` through the Plugin Manager — the same validation
 and hash checks apply.
+
+### Verifying what the catalogue pins
+
+A manifest is entirely a set of claims about *external* artifacts: this URL exists, its bytes hash to
+this, the archive extracts to that entry point. No unit test or end-to-end test can check those — they
+stub the artifact, and so test everything except the claim. `npm run verify:plugin-index` fetches every
+pinned download and compares its SHA-256 with what the index states (`--all` for every platform,
+`--plugin <id>` for one). It is not part of the normal gate, because it downloads hundreds of megabytes
+and depends on third-party hosts being reachable; run it before a release, or on a schedule. It catches
+the failure nobody notices until a user clicks Install: an upstream project deleting a release,
+retagging an asset, or rebuilding it non-reproducibly.
 
 ## Curating an npm-provisioned plugin
 
