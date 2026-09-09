@@ -48,7 +48,7 @@ core already defines.
 
 ## Where that lands today
 
-**Four contribution points**, and core ships no implementation of any of them:
+**Five contribution points**, and core ships no implementation of any of them:
 
 | Point             | Surface            | Protocol                            |
 | ----------------- | ------------------ | ----------------------------------- |
@@ -56,6 +56,7 @@ core already defines.
 | Debug adapters    | The debug panel    | DAP                                 |
 | Decoders          | The binary editor  | A line-delimited JSON protocol      |
 | Container engines | The Containers tab | The Docker Engine API over a socket |
+| Agent harnesses   | The agent surfaces | The agent protocol, which Studio defines |
 
 **Deliberately not contribution points**, and not for want of tidiness: project systems, package
 managers, forges and source control are all provider-shaped seams behind first-party surfaces, but each
@@ -63,6 +64,30 @@ is an in-process TypeScript interface with behavioural methods. Only executable 
 implement one, which is exactly what the manifest design refuses. They stay core **until a concrete
 second implementation exists and someone wants it** — a GitLab forge request is the moment to build a
 forge registry, not before. Purity alone is not a reason.
+
+### Agent harnesses were on that list, and are not any more
+
+⚠️ **This page said the opposite in September 2026, and the reversal is the interesting part.**
+
+Agent harnesses — the CLI-backed runtimes behind Claude and Codex — were assessed against the test above
+and failed question 3. There *are* child processes, but core does not speak to them: the vendor SDK runs
+**inside Studio's own process** and owns the wire. The Claude SDK is in-process and drives its own
+bundled CLI; the Codex SDK spawns `codex exec --experimental-json` and parses the stream itself. Three
+harnesses, three private vocabularies, none standardised. On that reading the conclusion was that
+harnesses stay core until somebody publishes a protocol.
+
+The ruling
+([#653](https://github.com/onix-labs/onixlabs-studio/issues/653), 2026-09-09) is that **Studio defines
+the protocol rather than waiting for one.** The reasoning that closed the question had smuggled in an
+assumption: that question 3 asks whether a protocol *exists*, when what it asks is whether one is
+possible without inventing behaviour. A harness is a program that takes a turn and streams events —
+that is protocol-shaped whether or not a standard body has said so, and an adapter wrapping a vendor SDK
+is the same relationship `rust-analyzer` has to LSP.
+
+So the rule stands with one word sharpened. *"Inventing a protocol is not a plugin-system task"* remains
+true for a seam whose behaviour cannot be described — an in-process interface with behavioural methods.
+It is **not** a reason to refuse a seam that is already a conversation, merely because someone else's
+library is currently having it.
 
 ## What stays in core, and why
 

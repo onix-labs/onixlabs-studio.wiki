@@ -20,6 +20,7 @@ A manifest is a JSON document validated by `parsePluginManifest` in
 | `contributes.debugAdapters`   | Debug adapters: the same, plus a transport (`stdio` or `tcp-server`).                             |
 | `contributes.decoders`        | Decoders: a format's disassembler or reader, keyed by the formats it decodes.                     |
 | `contributes.containerEngines`| Container engines: where the socket is, which CLI drives it — see [Container engines](Container-Engines). |
+| `contributes.agentHarnesses`  | AI providers: which connections the harness serves, and how to start it — see [Agent harnesses](#agent-harnesses).                    |
 | `requires`                    | Runtimes that must be present first — one of `java`, `dotnet`, `go`, `node`, `python`.            |
 
 ### Provisioning kinds
@@ -59,11 +60,77 @@ A user can run **their own copy** of any language server instead of the installe
 path in Settings. That is keyed by server id, so it works for a contributed server as well as a
 first-party one, and what the path points at follows the command's kind.
 
+## Agent harnesses
+
+The fifth contribution point, added in plugin API 1.9.0
+([#653](https://github.com/onix-labs/onixlabs-studio/issues/653)), and the first whose payload is a
+**peer rather than a tool**. A language server answers questions about a file and a decoder turns bytes
+into a listing; a harness runs an agent turn, streams what the model says, and stops mid-way to ask the
+user for permission.
+
+It speaks the **agent protocol** — line-delimited JSON on stdin and stdout, defined in
+`src/shared/api/agent-protocol.ts` and versioned independently of the plugin API. A harness needs no
+library to speak it; the reference implementation at
+`src/shared/electron/ai/testing/echo-harness.mjs` imports nothing at all.
+
+```jsonc
+"agentHarnesses": [
+  {
+    "id": "acme.claude",
+    "displayName": "Claude",
+    "priority": 100,
+    "connectionAuths": ["claude-login"],
+    "command": { "kind": "node" }
+  }
+]
+```
+
+### Keyed by the connection, not by a language
+
+`connectionAuths` names the `auth` kinds of the AI connections this harness serves. Which harness runs a
+turn is a property of the connection the user picked, not of a file — so a connection an installed
+harness claims is run by it, and everything else falls through to the in-core adapter. **An
+OpenAI-compatible endpoint, including a local Ollama, needs no harness at all**; it is already just a
+connection.
+
+⚠️ Unlike a decoder's formats, auth kinds are **not** validated against a closed list. A connection's
+`auth` is user-editable data rather than a vocabulary Studio owns, and a harness published for a kind
+Studio has not shipped yet is one waiting for it. The failure mode is the safe one: an unmatched harness
+never claims a connection.
+
+### An installed harness wins the connection
+
+Contributed harnesses are registered **ahead of** the ones Studio compiles in. That is deliberate: it is
+what lets a harness move out of core by simply no longer being registered there.
+
+⛔ **A partial adapter must not claim an auth kind a built-in harness serves.** While Claude and Codex
+are still in core, a plugin claiming `claude-login` replaces a provider that does considerably more —
+sub-agents, tool policy, remote control — and the only symptom is capability quietly going missing. The
+registry logs when this happens (*"…in place of the built-in…"*), but the log is a diagnosis, not a
+guard.
+
+### What the protocol carries
+
+| Direction | Messages |
+| --- | --- |
+| Studio → harness | `initialize`, `turn.start`, `turn.abort`, `steer`, `answer` |
+| Harness → Studio | `ready`, `event`, `request`, `audit`, `turn.completed`, `turn.failed` |
+
+`event` carries `AiEvent` unchanged — the same eighteen event kinds the transcript already renders, so a
+harness's output needs no translation. `request` is the blocking half: permission, a question for the
+user, an edit decision, or a bridge capability. Every answer has a shape for *"the user did not
+answer"*, because a turn can be aborted with a prompt open.
+
+Capabilities are declared once at the handshake rather than probed per turn. A capability absent there
+means Studio does not offer the affordance at all, which is better than offering a control that
+silently does nothing.
+
 ## The three version numbers
 
 | Number             | Where                                                                          | Rule                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Plugin API version | `PLUGIN_API_VERSION` in `src/shared/api/plugin-manifest.ts`                    | A manifest is honoured when its major matches and its minor is not newer than the build's. Minor = the contract grew; major = a field changed meaning. |
+| Agent protocol version | `AGENT_PROTOCOL_VERSION` in `src/shared/api/agent-protocol.ts`             | Versioned separately, on the same rule: a harness declaring a newer minor is refused at the handshake rather than half-honoured.                        |
 | Catalogue revision | `revision` in `src/shared/electron/contributions/plugins/curated-plugins.json` | A counter. The compiled-in copy and the published copy of the catalogue compete; the higher revision wins.                                             |
 | Studio version     | `package.json`                                                                 | CalVer, independent of the two above. Each release's notes state all three.                                                                            |
 
