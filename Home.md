@@ -14,10 +14,11 @@ suggest a change by [opening an issue](https://github.com/onix-labs/onixlabs-stu
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Build and run Studio from source                          | [Getting started](Getting-Started)                                                                             |
 | Send a pull request                                       | [Contributing](Contributing)                                                                                   |
+| Fix a bug, add a feature, or write a plugin               | [Contributor guide](Contributor-Guide)                                                                         |
 | Understand how the code is organised                      | [Architecture](Architecture), then [Runtime seams](Runtime-Seams)                                              |
 | Write code that passes review                             | [Conventions](Conventions), [Build, test and tooling](Build-Test-and-Tooling)                                  |
 | Know what an agent may do inside Studio                   | [Agent access and permissions](Agent-Access-and-Permissions), [Agent MCP capabilities](Agent-MCP-Capabilities) |
-| Write or curate a plugin (language server, debug adapter) | [Plugins](Plugins)                                                                                             |
+| Write or curate a plugin (language server, debugger, decoder, container engine, AI provider) | [Plugins](Plugins)                                                                          |
 | Cut a release                                             | [Releases](Releases)                                                                                           |
 | See why something is the way it is                        | [Decisions](Decisions)                                                                                         |
 

@@ -2,7 +2,9 @@
 
 The repository's [`CONTRIBUTING.md`](https://github.com/onix-labs/onixlabs-studio/blob/main/CONTRIBUTING.md)
 is the short, authoritative version: setup, the green gate, how a pull request reaches `main`, the
-title convention, and the plugin-API bump policy. This page is the longer companion.
+title convention, and the plugin-API bump policy. This page is the longer companion on the rules;
+the [Contributor guide](Contributor-Guide) is the walkthrough — where to start for a bug, a feature
+or a plugin, and what is expected of the change.
 
 ## How the repository is governed
 

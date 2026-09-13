@@ -8,6 +8,7 @@
 **Contributing**
 
 - [Contributing](Contributing)
+- [Contributor guide](Contributor-Guide)
 - [Conventions](Conventions)
 - [Build, test and tooling](Build-Test-and-Tooling)
 - [Testing — agent playbook](Testing-Agent-Playbook)
