@@ -24,7 +24,9 @@ in [Decision: governance and versioning](Decision-Governance-and-Versioning).
 Releases are built from the **`release` branch** and only a green build produces a tag.
 
 1. **Bump the version on `main`.** A PR titled `chore(release): 2026.1.0` changing `package.json`
-   `version`. Merge it like any other PR.
+   `version`, and adding the release's entry to `src/shared/api/release-highlights.ts` — the handful
+   of headlines the [setup wizard](Setup-Wizard) shows on upgrade; a release without one shows
+   nothing. Merge it like any other PR.
 2. **Open a PR from `main` to `release`.** CI runs on it as on any PR. Merge it (admins only).
 3. **The Release workflow runs on the push to `release`.** It builds every target — macOS arm64 and
    x64 (dmg + zip), Windows x64 (NSIS installer), Linux x64 (AppImage) — and only when all of them
@@ -42,6 +44,11 @@ A failed build leaves nothing behind: no tag, no release. Fix on `main`, PR to `
   workflow's own token is not one.
 - Builds are unsigned. Signing (an Apple Developer ID and a Windows code-signing certificate) is a
   later step; when it arrives the workflow gains the signing secrets and the notice goes away.
+
+### Plugin releases
+
+Harness plugins are versioned and released separately, on tags of the form `plugin-<name>-v<version>`
+— see [Plugins › Releasing a harness plugin](Plugins#releasing-a-harness-plugin).
 
 ## Hotfixes
 

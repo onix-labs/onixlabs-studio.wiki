@@ -1,8 +1,11 @@
 # Plugins
 
-A plugin is how Studio obtains a language server or a debug adapter it does not ship: a **manifest**
-describing what to download, how to verify it, and what it contributes. Plugins fill seams Studio
-already has — a language server slot, a debug adapter slot — and never add UI of their own.
+A plugin is how Studio obtains anything it does not ship — a language server, a debug adapter, a
+decoder, a container engine, an AI provider: a **manifest** describing what to download, how to verify
+it, and what it contributes. Plugins fill seams Studio already has — a language server slot, a debug
+adapter slot, an agent harness slot — and never add UI of their own. Core ships none of these; a fresh
+install has nothing in any slot until the user installs it, and the [setup wizard](Setup-Wizard) is
+the first place they are offered.
 
 ## The manifest
 
@@ -64,9 +67,14 @@ first-party one, and what the path points at follows the command's kind.
 
 The fifth contribution point, added in plugin API 1.9.0
 ([#653](https://github.com/onix-labs/onixlabs-studio/issues/653)), and the first whose payload is a
-**peer rather than a tool**. A language server answers questions about a file and a decoder turns bytes
-into a listing; a harness runs an agent turn, streams what the model says, and stops mid-way to ask the
-user for permission.
+**peer rather than a tool**. It is also the only way Studio gets an AI provider at all: **core ships
+no provider**. A fresh binary has no working agents, and no provider page in Settings, until a harness
+plugin is installed — that is the acceptance test, not a gap. The three first-party harnesses are
+`onixlabs.claude-harness`, `onixlabs.codex-harness` and `onixlabs.ai-sdk-harness`, all in `plugins/`
+in this repository and all on the curated catalogue.
+
+A language server answers questions about a file and a decoder turns bytes into a listing; a harness
+runs an agent turn, streams what the model says, and stops mid-way to ask the user for permission.
 
 It speaks the **agent protocol** — line-delimited JSON on stdin and stdout, defined in
 `src/shared/api/agent-protocol.ts` and versioned independently of the plugin API. A harness needs no
@@ -88,26 +96,36 @@ library to speak it; the reference implementation at
 ### Keyed by the connection, not by a language
 
 `connectionAuths` names the `auth` kinds of the AI connections this harness serves. Which harness runs a
-turn is a property of the connection the user picked, not of a file — so a connection an installed
-harness claims is run by it, and everything else falls through to the in-core adapter. **An
-OpenAI-compatible endpoint, including a local Ollama, needs no harness at all**; it is already just a
-connection.
+turn is a property of the connection the user picked, not of a file — so a connection is run by the
+installed harness that claims its auth kind, and a connection nobody claims cannot run. Core owns
+exactly two auth kinds, `api-key` and `none`; anything else (`claude-login`, `codex-login`, …) is a
+plugin's word. An OpenAI-compatible endpoint, including a local Ollama, is served by the AI-SDK harness
+— it is the same `api-key`/`none` connection, and needs no harness of its own.
 
 ⚠️ Unlike a decoder's formats, auth kinds are **not** validated against a closed list. A connection's
 `auth` is user-editable data rather than a vocabulary Studio owns, and a harness published for a kind
 Studio has not shipped yet is one waiting for it. The failure mode is the safe one: an unmatched harness
 never claims a connection.
 
-### An installed harness wins the connection
+### A harness brings its providers with it
 
-Contributed harnesses are registered **ahead of** the ones Studio compiles in. That is deliberate: it is
-what lets a harness move out of core by simply no longer being registered there.
+Since plugin API 1.12.0 a harness may declare `providers`: the company pages Settings draws (kind,
+company name, description), the ways to sign in to each (its add-buttons), and the models a new
+configuration starts with. This is the whole of what core used to hardcode — `PROVIDER_PAGES`,
+`SEED_CONNECTIONS`, the model tables — and it is declared on the harness rather than through a
+contribution point of its own on purpose: the plugin that runs Claude is the plugin that knows
+Anthropic, and a second seam would let a page offer a sign-in no installed harness can serve.
 
-⛔ **A partial adapter must not claim an auth kind a built-in harness serves.** While Claude and Codex
-are still in core, a plugin claiming `claude-login` replaces a provider that does considerably more —
-sub-agents, tool policy, remote control — and the only symptom is capability quietly going missing. The
-registry logs when this happens (*"…in place of the built-in…"*), but the log is a diagnosis, not a
-guard.
+The Settings › AI tree and the setup wizard's AI Providers step are both built from these; with no
+harness installed they are empty, exactly as the Language Servers branch is with no server installed.
+An already-installed harness from before 1.12.0 contributes no providers — the user has to update it
+to get pages.
+
+`coreAgentProviders()` in `src/shared/electron/ai/agent-provider-registry.ts` returns an empty list
+and exists to say so. ⛔ Anything tempted to add a built-in back has to edit that function and read
+its comment first. `ai-sdk-stream.ts` stays in core and is **not** a provider: it holds Studio's own
+tools, which a harness asks for over the protocol, so a new Studio capability reaches every provider
+at once instead of requiring each plugin to be republished.
 
 ### What the protocol carries
 
@@ -124,6 +142,30 @@ answer"*, because a turn can be aborted with a prompt open.
 Capabilities are declared once at the handshake rather than probed per turn. A capability absent there
 means Studio does not offer the affordance at all, which is better than offering a control that
 silently does nothing.
+
+### Releasing a harness plugin
+
+A harness is versioned separately from Studio, so it has its own release workflow
+(`.github/workflows/harness-plugin.yml`) keyed off a tag:
+
+- ⛔ Tags are **`plugin-<name>-v<version>`** — `plugin-claude-harness-v0.4.0`. The `plugin-` prefix is
+  what tells a plugin release apart from a Studio release (`v2026.1.0`) in the same repository. It is a
+  prefix **on the tag only**: the directory stays `plugins/claude-harness`, and the workflow strips it
+  when resolving the directory.
+- A release title and a tag are different things, and only the tag resolves. Renaming a release on
+  GitHub changes nothing about `…/releases/download/<tag>/<asset>`.
+- The procedure: PR the harness change *with* a regenerated lockfile and a repinned
+  `curated-plugins.json` (the index entry is a copy of the plugin's own `plugin.json`, and a spec
+  asserts they are equal); merge; then tag on `main` and push the tag **immediately**. The compiled-in
+  index beats a published one at the same or lower revision, so from the moment the repin is on `main`
+  every build points at an asset that does not exist until the tag does. The workflow builds the
+  tarball, checks it against the integrity the merged lockfile pins, and refuses to publish a mismatch.
+- Tag only after the workflow change is on `main` — the workflow runs against the commit the tag points
+  at, and a failed run spends the tag.
+- `gh workflow run harness-plugin.yml --ref <branch> -f plugin=<name>` dry-runs a build against the
+  pin without publishing; run it before spending a tag.
+- The workflow publishes with `--latest=false`, because a plugin release must not take the
+  repository's *Latest* badge from the app.
 
 ## The three version numbers
 

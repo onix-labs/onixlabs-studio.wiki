@@ -56,9 +56,17 @@ npm run format           # Prettier (write); format:check to verify
 The full command table, the green gate and the toolchain gotchas are on
 [Build, test and tooling](Build-Test-and-Tooling).
 
-## Language servers, debug adapters and models
+## First launch
 
-Studio installs language servers and debug adapters on demand from a curated catalogue — open the
-Plugin Manager and install what your languages need. Local models run through the AI Model Manager
-(Ollama today); hosted providers are configured under Settings › AI as connections. See
+A fresh install opens the [setup wizard](Setup-Wizard): appearance, a check of what is installed on
+the machine, a plugin catalogue for each slot, and a sign-in step for each AI provider you install. It
+runs again after a version change, showing only what is new. Everything it asks is in Settings
+afterwards; `STUDIO_SKIP_SETUP=1` suppresses it for one launch.
+
+## Language servers, debug adapters and AI providers
+
+Studio ships none of these. Language servers, debug adapters, decoders, container engines and AI
+providers are all installed on demand from a curated catalogue — through the wizard or the Plugin
+Manager. Hosted providers are configured under Settings › AI, whose pages come from the harness
+plugins you have installed; local models run through the AI Model Manager (Ollama today). See
 [Plugins](Plugins) and [Agent access and permissions](Agent-Access-and-Permissions).

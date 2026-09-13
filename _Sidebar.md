@@ -20,6 +20,7 @@
 - [Agent MCP capabilities](Agent-MCP-Capabilities)
 - [Source control](Source-Control)
 - [Plugins](Plugins)
+- [Setup wizard](Setup-Wizard)
 - [Container engines](Container-Engines)
 
 **Decisions**
