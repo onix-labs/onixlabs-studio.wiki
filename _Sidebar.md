@@ -19,6 +19,7 @@
 - [Runtime seams](Runtime-Seams)
 - [Agent access and permissions](Agent-Access-and-Permissions)
 - [Agent MCP capabilities](Agent-MCP-Capabilities)
+- [Agent surfaces, prompts and skills](Agent-Surfaces-Prompts-and-Skills)
 - [Source control](Source-Control)
 - [Plugins](Plugins)
 - [Setup wizard](Setup-Wizard)

@@ -111,7 +111,10 @@ distinguishable at execution, hence the coarse source.
 document) via the renderer capability registry: providers call `context.bridge.request(capability,
 input)`, correlated over `RendererBridge` to a handler registered on `AiRuntime`. Only registered
 capabilities are reachable; unknown names are rejected. (`AgentEditorCapabilities` in `features/agent`
-registers read/replace-active-document, preferring the markdown editor then the code editor.)
+registers read/replace-active-document, preferring the markdown editor then the code editor.) Which
+capabilities a run is offered is decided by its **surface**; the full set per surface, the workspace
+surface's confinement rule, and the user-owned prompt and skill layers are on
+[Agent surfaces, prompts and skills](Agent-Surfaces-Prompts-and-Skills).
 
 **Session lifecycle (live-harness vs stateless).** A provider is one of two _shapes_
 (`AgentProvider.sessionModel`). A **live-harness** provider — the Claude Agent SDK or OpenAI Codex — is
