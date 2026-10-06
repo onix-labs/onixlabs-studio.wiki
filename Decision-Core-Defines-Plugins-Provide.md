@@ -5,6 +5,11 @@
 > gathers were made across [#574](https://github.com/onix-labs/onixlabs-studio/issues/574) (decoders),
 > [#592](https://github.com/onix-labs/onixlabs-studio/issues/592) (container engines) and #647; this
 > page is where they are stated once.
+>
+> ⚠️ **Amended 2026-10-06** by the ruling that **core is UI only** (2026-10-04), acted on in
+> [#804](https://github.com/onix-labs/onixlabs-studio/issues/804): source control and forges, which this
+> page once listed as staying in core, are now plugins. See
+> [Core is UI only](#core-is-ui-only-2026-10) below.
 
 ## The decision
 
@@ -48,22 +53,22 @@ core already defines.
 
 ## Where that lands today
 
-**Five contribution points**, and core ships no implementation of any of them:
+**Seven contribution points**, and core ships no implementation of any of them:
 
-| Point             | Surface            | Protocol                            |
-| ----------------- | ------------------ | ----------------------------------- |
-| Language servers  | The editor         | LSP                                 |
-| Debug adapters    | The debug panel    | DAP                                 |
-| Decoders          | The binary editor  | A line-delimited JSON protocol      |
-| Container engines | The Containers tab | The Docker Engine API over a socket |
-| Agent harnesses   | The agent surfaces | The agent protocol, which Studio defines |
+| Point             | Surface                                         | Protocol                                        |
+| ----------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Language servers  | The editor                                      | LSP                                             |
+| Debug adapters    | The debug panel                                 | DAP                                             |
+| Decoders          | The binary editor                               | A line-delimited JSON protocol                  |
+| Container engines | The Containers tab                              | The Docker Engine API over a socket             |
+| Agent harnesses   | The agent surfaces                              | The agent protocol, which Studio defines        |
+| Version control   | The source-control panels                       | The version-control protocol, which Studio defines |
+| Code hosting      | Pull requests, issues and workflow runs          | The hosting protocol, which Studio defines      |
 
-**Deliberately not contribution points**, and not for want of tidiness: project systems, package
-managers, forges and source control are all provider-shaped seams behind first-party surfaces, but each
-is an in-process TypeScript interface with behavioural methods. Only executable plugin code could
-implement one, which is exactly what the manifest design refuses. They stay core **until a concrete
-second implementation exists and someone wants it** — a GitLab forge request is the moment to build a
-forge registry, not before. Purity alone is not a reason.
+**Not contribution points yet:** project systems and package managers are provider-shaped seams behind
+first-party surfaces, each still an in-process TypeScript interface with behavioural methods. Under the
+2026-10 ruling below they are **debt to move behind a protocol**, not a boundary — the same was said of
+forges and source control until #804 moved them.
 
 ### Agent harnesses were on that list, and are not any more
 
@@ -89,6 +94,38 @@ true for a seam whose behaviour cannot be described — an in-process interface 
 It is **not** a reason to refuse a seam that is already a conversation, merely because someone else's
 library is currently having it.
 
+## Core is UI only (2026-10)
+
+⚠️ **This page used to say forges and source control stay core "until a concrete second implementation
+exists". That is reversed.**
+
+The ruling (2026-10-04) is **no functionality besides UI in core.** Anything that is, or should be,
+behind a seam is a plugin — git included, and every forge. It supersedes the reading above that made
+the protocol test the boundary: the test still tells you *how* a seam becomes pluggable (a protocol on
+the far side of a pipe), but it is no longer a reason for a capability to *stay* in core. A seam with
+only one implementation today is still a seam.
+
+[#804](https://github.com/onix-labs/onixlabs-studio/issues/804) acted on it, the same way #653 did for
+agent harnesses — Studio defines the protocol rather than waiting for one:
+
+- **Version control** — a version-control protocol and the `versionControl` point; core runs no git.
+  The **Git** plugin serves it, and its program is a Settings choice (installed, or a custom path),
+  like the Claude provider's.
+- **Code hosting** — a hosting protocol and the `hosting` point; core names no host. The **GitHub**
+  plugin serves github.com, signing in with the GitHub CLI's login or a token Studio keeps — a choice
+  per host in Settings ▸ Source Control. The token stays in core's encrypted store and is handed only
+  to the plugin serving its host.
+- **Capabilities** — each plugin advertises what it supports, and a repository can narrow that further;
+  the UI shows only what the installed plugin and the repository allow. With neither plugin installed,
+  the source-control surfaces say so and offer the install rather than appearing broken.
+
+The acceptance test is the one the AI providers set: open a fresh profile and nothing is offered;
+install Git and GitHub from the Plugin Manager, and only what they advertise becomes configurable and
+usable.
+
+Still open: where the line sits for the platform services the UI itself needs — windows, the file
+system, IPC, the plugin host, settings, secrets, the permission broker.
+
 ## What stays in core, and why
 
 Some first-party components are described in code rather than as data. That list is deliberately short,
@@ -111,7 +148,7 @@ This list is not expected to get much shorter. It is where description stops and
 
 The user-facing goal — carry only the features you use — was already most of the way there before this
 epic, because everything installs on demand. A fresh installation ships no language server, no
-debugger, no decoder and no container engine. What #647 added is consistency: the delivery model is now
+debugger, no decoder and no container engine — and, since #804, no version control and no forge. What #647 added is consistency: the delivery model is now
 the same for every implementation, and the exceptions are written down rather than implied.
 
 ## Related
