@@ -6,6 +6,7 @@ the reasoning. Newer decisions first.
 
 | Date       | Decision                                                                                                                        | Page                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 2026-10-29 | Agent permission model: every permission on Allowed / Ask / Denied, unsandboxed shell as its own permission, Prompt All / Custom / Allow All, where each control lives | [Agent permission model](Decision-Agent-Permission-Model) |
 | 2026-09-08 | Core defines, plugins provide: the plugin boundary, the test for a contribution point, and what deliberately stays in core | [Core defines, plugins provide](Decision-Core-Defines-Plugins-Provide) |
 | 2026-09-03 | Code generation views: what the three-axis spike proved, the `CodeListing` contract, and the ahead-of-time re-scope                    | [Code generation views](Decision-Code-Generation-Views)         |
 | 2026-09-02 | Modern UI chrome: squircle corners stay (cleared by measurement); interactive controls carry no hover drop shadows                | [Modern UI chrome](Decision-Modern-UI-Chrome)                   |

@@ -28,6 +28,7 @@
 **Decisions**
 
 - [Index](Decisions)
+- [Agent permission model](Decision-Agent-Permission-Model)
 - [Core defines, plugins provide](Decision-Core-Defines-Plugins-Provide)
 - [Governance and versioning](Decision-Governance-and-Versioning)
 - [Live agent sessions](Decision-Live-Sessions)
