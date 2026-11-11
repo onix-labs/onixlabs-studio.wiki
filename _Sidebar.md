@@ -3,6 +3,7 @@
 **Using Studio**
 
 - [Getting started](Getting-Started)
+- [Packages](Packages)
 - [Releases](Releases)
 
 **Contributing**
@@ -22,6 +23,9 @@
 - [Agent surfaces, prompts and skills](Agent-Surfaces-Prompts-and-Skills)
 - [Source control](Source-Control)
 - [Plugins](Plugins)
+- [Package managers](Package-Managers)
+- [Language servers — capability matrix](Language-Servers-Capability-Matrix)
+- [Language servers — adding a server](Language-Servers-Adding-a-Server)
 - [Setup wizard](Setup-Wizard)
 - [Container engines](Container-Engines)
 

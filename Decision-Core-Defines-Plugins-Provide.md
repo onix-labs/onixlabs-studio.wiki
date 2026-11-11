@@ -10,6 +10,9 @@
 > [#804](https://github.com/onix-labs/onixlabs-studio/issues/804): source control and forges, which this
 > page once listed as staying in core, are now plugins. See
 > [Core is UI only](#core-is-ui-only-2026-10) below.
+>
+> ⚠️ **Amended 2026-11** by [#907](https://github.com/onix-labs/onixlabs-studio/issues/907): package
+> management is a plugin too. See [Package management](#package-management-2026-11) below.
 
 ## The decision
 
@@ -53,22 +56,24 @@ core already defines.
 
 ## Where that lands today
 
-**Seven contribution points**, and core ships no implementation of any of them:
+**Ten contribution points**, and core ships no implementation of any of them:
 
-| Point             | Surface                                         | Protocol                                        |
-| ----------------- | ----------------------------------------------- | ----------------------------------------------- |
-| Language servers  | The editor                                      | LSP                                             |
-| Debug adapters    | The debug panel                                 | DAP                                             |
-| Decoders          | The binary editor                               | A line-delimited JSON protocol                  |
-| Container engines | The Containers tab                              | The Docker Engine API over a socket             |
-| Agent harnesses   | The agent surfaces                              | The agent protocol, which Studio defines        |
-| Version control   | The source-control panels                       | The version-control protocol, which Studio defines |
-| Code hosting      | Pull requests, issues and workflow runs          | The hosting protocol, which Studio defines      |
+| Point             | Surface                                  | Protocol                                            |
+| ----------------- | ---------------------------------------- | --------------------------------------------------- |
+| Language servers  | The editor                               | LSP                                                 |
+| Debug adapters    | The debug panel                          | DAP                                                 |
+| Decoders          | The binary editor                        | A line-delimited JSON protocol                      |
+| Container engines | The Containers tab                       | The container-engine protocol, which Studio defines |
+| Agent harnesses   | The agent surfaces                       | The agent protocol, which Studio defines            |
+| Version control   | The source-control panels                | The version-control protocol, which Studio defines  |
+| Code hosting      | Pull requests, issues and workflow runs  | The hosting protocol, which Studio defines          |
+| Database engines  | The Database Explorer                    | The database-engine protocol, which Studio defines  |
+| Package managers  | The Packages panel                       | The package-manager protocol, which Studio defines  |
+| Test adapters     | The Tests panel                          | The test-adapter protocol, which Studio defines     |
 
-**Not contribution points yet:** project systems and package managers are provider-shaped seams behind
-first-party surfaces, each still an in-process TypeScript interface with behavioural methods. Under the
-2026-10 ruling below they are **debt to move behind a protocol**, not a boundary — the same was said of
-forges and source control until #804 moved them.
+**Not a contribution point yet:** project systems, the seven in-process providers behind the Solution
+Explorer. Under the 2026-10 ruling below, that is **debt to move behind a protocol**, not a boundary,
+the same as was said of forges, source control and package managers until #804 and #907 moved them.
 
 ### Agent harnesses were on that list, and are not any more
 
@@ -124,7 +129,37 @@ install Git and GitHub from the Plugin Manager, and only what they advertise bec
 usable.
 
 Still open: where the line sits for the platform services the UI itself needs — windows, the file
-system, IPC, the plugin host, settings, secrets, the permission broker.
+system, IPC, the plugin host, settings, secrets, the permission broker
+([#809](https://github.com/onix-labs/onixlabs-studio/issues/809)).
+
+## Package management (2026-11)
+
+[#907](https://github.com/onix-labs/onixlabs-studio/issues/907) acted on the same ruling for the
+Packages panel. About 3,200 lines of npm and NuGet reading had lived in core, including `.npmrc` and
+`nuget.config` credential parsing and the registry HTTP calls. Now there is a package-manager
+protocol and the `packageManagers` point, and core reads no manifest of its own. See
+[Package managers](Package-Managers) for plugin authors and [Packages](Packages) for users.
+
+- **Several at once.** Unlike version control, this is not a choice of one. Every plugin whose marker
+  a folder holds applies, so a repository with an npm package and a .NET solution shows both.
+- **Writes are in the protocol, and a plugin never performs one.** Install, update, remove and restore
+  answer with a command (program, arguments, folder). Studio checks it and runs it in a visible
+  terminal. This is not the "no package manager at install time" this page rules out: that rule is
+  about installing a *plugin*. This is the user's own tool, run on their say-so, where they can see it.
+- **Credentials match code hosting.** The tool's own configuration is read by the plugin, and a token
+  saved in Studio is handed over mid-request, only to the plugin it was saved for and only for that
+  registry.
+- **Trust.** A package manager reads only a folder the user trusts, because a project's configuration
+  names the registry and what is sent to it. A folder that isn't a repository is trusted from the
+  Packages panel.
+
+The acceptance test is the AI providers' again. On a fresh profile the Packages panel shows nothing.
+Install npm or NuGet (or PyPI, Cargo, Go modules, Maven, vcpkg, Conan) and it fills in.
+
+The Tests panel followed the same shape in
+[#802](https://github.com/onix-labs/onixlabs-studio/issues/802): a test-adapter protocol and the
+`testAdapters` point, keyed by markers, several at once, and a run answered with a command Studio runs
+in a visible terminal.
 
 ## What stays in core, and why
 
@@ -148,7 +183,8 @@ This list is not expected to get much shorter. It is where description stops and
 
 The user-facing goal — carry only the features you use — was already most of the way there before this
 epic, because everything installs on demand. A fresh installation ships no language server, no
-debugger, no decoder and no container engine — and, since #804, no version control and no forge. What #647 added is consistency: the delivery model is now
+debugger, no decoder and no container engine — and, since #804, no version control and no forge and,
+since #907 and #802, no package manager and no test framework. What #647 added is consistency: the delivery model is now
 the same for every implementation, and the exceptions are written down rather than implied.
 
 ## Related

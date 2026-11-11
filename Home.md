@@ -19,6 +19,9 @@ suggest a change by [opening an issue](https://github.com/onix-labs/onixlabs-stu
 | Write code that passes review                             | [Conventions](Conventions), [Build, test and tooling](Build-Test-and-Tooling)                                  |
 | Know what an agent may do inside Studio                   | [Agent access and permissions](Agent-Access-and-Permissions), [Agent surfaces, prompts and skills](Agent-Surfaces-Prompts-and-Skills), [Agent MCP capabilities](Agent-MCP-Capabilities) |
 | Write or curate a plugin (language server, debugger, decoder, container engine, AI provider) | [Plugins](Plugins)                                                                          |
+| Write a package-manager plugin                            | [Package managers](Package-Managers)                                                                           |
+| Add a language server, or see what each one supports      | [Adding a server](Language-Servers-Adding-a-Server), [Capability matrix](Language-Servers-Capability-Matrix)   |
+| Manage a project's packages                               | [Packages](Packages)                                                                                           |
 | Cut a release                                             | [Releases](Releases)                                                                                           |
 | See why something is the way it is                        | [Decisions](Decisions)                                                                                         |
 
